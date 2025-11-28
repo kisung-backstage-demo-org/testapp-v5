@@ -18,6 +18,10 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -60,13 +64,6 @@ jobs:
           git add k8s/deployment.yaml
           git commit -m "Update image to ${{ github.sha }}" || echo "No changes to commit"
           git push || echo "No changes to push"
-
-      - name: Configure AWS credentials (OIDC)
-        if: github.event_name != 'pull_request'
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME || 'arn:aws:iam::659775407889:role/GitHubActionsEKSProvisioner' }}
-          aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure kubectl for EKS
         if: github.event_name != 'pull_request'
